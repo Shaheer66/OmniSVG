@@ -25,8 +25,19 @@ CONFIG_PATH = './config.yaml'
 with open(CONFIG_PATH, 'r') as f:
     config = yaml.safe_load(f)
 
-device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-DTYPE = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+# device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+# DTYPE = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+ #bf16 is not available without Nvidia driver that is not available in case of cpus so this check causes error for cpu based inference
+#Update by shaheer
+if torch.cuda.is_available():
+    device = torch.device("cuda")
+    # Only check for bf16 if we know a GPU exists
+    DTYPE = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+else:
+    device = torch.device("cpu")
+    # For CPU, float32 is the most stable and widely supported
+    # bfloat16 is supported on newer CPUs, but float32 is safer for a "first test"
+    DTYPE = torch.float32
 
 # Global Models (will be loaded based on selected model size)
 tokenizer = None
